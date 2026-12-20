@@ -53,41 +53,16 @@ if ("IntersectionObserver" in window) {
 
 const reviewsViewport = document.querySelector(".reviews-viewport");
 const reviewCards = document.querySelectorAll(".review-card");
-const reviewPrevious = document.querySelector('[data-review-direction="previous"]');
-const reviewNext = document.querySelector('[data-review-direction="next"]');
-const reviewCount = document.querySelector(".review-count");
+const reviewTrack = document.querySelector(".reviews-track");
 
-if (reviewsViewport && reviewCards.length && reviewPrevious && reviewNext && reviewCount) {
-  const getStep = () => reviewCards[1]?.offsetLeft - reviewCards[0].offsetLeft || reviewsViewport.clientWidth;
-
-  const updateReviewControls = () => {
-    const step = getStep();
-    const maxScroll = reviewsViewport.scrollWidth - reviewsViewport.clientWidth;
-    const totalPositions = Math.max(1, Math.ceil(maxScroll / step) + 1);
-    const activePosition = Math.min(totalPositions, Math.round(reviewsViewport.scrollLeft / step) + 1);
-
-    reviewPrevious.disabled = reviewsViewport.scrollLeft < 8;
-    reviewNext.disabled = reviewsViewport.scrollLeft >= maxScroll - 8;
-    reviewCount.textContent = `${activePosition} / ${totalPositions}`;
-  };
-
-  const moveReviews = (direction) => {
-    const step = getStep();
-    const maxScroll = reviewsViewport.scrollWidth - reviewsViewport.clientWidth;
-    const targetScroll = Math.max(0, Math.min(maxScroll, reviewsViewport.scrollLeft + step * direction));
-    reviewsViewport.scrollTo({ left: targetScroll, behavior: "smooth" });
-  };
-
-  reviewPrevious.addEventListener("click", () => moveReviews(-1));
-  reviewNext.addEventListener("click", () => moveReviews(1));
-  reviewsViewport.addEventListener("scroll", updateReviewControls, { passive: true });
-  window.addEventListener("resize", updateReviewControls);
-  updateReviewControls();
+if (reviewsViewport && reviewTrack && reviewCards.length && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  // Match the work gallery: duplicate the card set for a seamless flowing loop.
+  reviewTrack.insertAdjacentHTML("beforeend", reviewTrack.innerHTML);
 }
 
 const workTrack = document.querySelector(".work-track");
 
-if (workTrack && workTrack.children.length) {
+if (workTrack && workTrack.children.length && !window.matchMedia("(max-width: 820px)").matches) {
   // Duplicate project pairs so the horizontal gallery can loop without a visible jump.
   workTrack.insertAdjacentHTML("beforeend", workTrack.innerHTML);
 }
